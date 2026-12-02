@@ -1,0 +1,6 @@
+mlflow.db
+mlruns/
+metrics/
+.venv/
+__pycache__/
+run.log
