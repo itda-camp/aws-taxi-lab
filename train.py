@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 
+import joblib
 import mlflow
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -37,6 +38,9 @@ with mlflow.start_run(run_name=month) as run:
                        "data_md5": hashlib.md5(open(f"data/green/{month}.parquet", "rb").read()).hexdigest()})
     mlflow.log_metrics({"mae": mae, "baseline_mae": baseline})
     mlflow.set_tag("airflow_run_id", os.environ.get("AIRFLOW_CTX_DAG_RUN_ID", "-"))
+    # 예측에 쓸 모델과 zone 마다 가장 새 zone_avg 를 파일 하나로 남긴다
+    joblib.dump({"model": model, "zone_avg": feat.groupby("zone")["zone_avg"].last().to_dict()}, "model.joblib")
+    mlflow.log_artifact("model.joblib")
 Path("metrics").mkdir(exist_ok=True)
 json.dump({"mae": mae, "baseline_mae": baseline, "run_id": run.info.run_id}, open(f"metrics/{month}.json", "w"))
 print(f"{month} train={prev} mae={mae:.2f} baseline={baseline:.2f} run_id={run.info.run_id}")

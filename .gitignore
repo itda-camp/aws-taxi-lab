@@ -1,6 +1,7 @@
 mlflow.db
 mlruns/
 metrics/
+model.joblib
 .venv/
 __pycache__/
 run.log
